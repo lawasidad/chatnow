@@ -3,11 +3,16 @@ import "package:flutter/material.dart";
 import "package:http/http.dart" as http;
 import "package:socket_io_client/socket_io_client.dart" as IO;
 
-/// Flutter Web: پێویستە HTTPS بێت
-/// نمونە: const String baseUrl = "https://chatnow-api.onrender.com";
-const String baseUrl = "<YOUR_BACKEND_URL>";
+/// Backend URL (HTTPS)
+const String baseUrl = "https://chatnow-api.onrender.com";
 
-void main() => runApp(const MaterialApp(title: "chatNOW", home: LoginPage()));
+void main() {
+  runApp(const MaterialApp(
+    title: "chatNOW",
+    debugShowCheckedModeBanner: false,
+    home: LoginPage(),
+  ));
+}
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -22,9 +27,8 @@ class _LoginPageState extends State<LoginPage> {
   Future<void> login() async {
     final name = c.text.trim();
     if (name.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("ناو بنوسە")),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text("ناو بنووسە")));
       return;
     }
     setState(() => loading = true);
@@ -50,9 +54,8 @@ class _LoginPageState extends State<LoginPage> {
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Network error: $e")),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("Network error: $e")));
     } finally {
       if (mounted) setState(() => loading = false);
     }
@@ -103,9 +106,8 @@ class _UsersPageState extends State<UsersPage> {
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Network error: $e")),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("Network error: $e")));
     }
   }
 
@@ -131,13 +133,12 @@ class _UsersPageState extends State<UsersPage> {
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Start conversation failed")),
+          const SnackBar(content: Text("Start conversation failed")),
         );
       }
     } catch (e) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text("Network error: $e")),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text("Network error: $e")));
     }
   }
 
@@ -231,7 +232,7 @@ class _ChatPageState extends State<ChatPage> {
   void connect() {
     sock = IO.io(
       baseUrl,
-      {
+      <String, dynamic>{
         "path": "/ws",
         "transports": ["websocket"],
         "auth": {"user_id": widget.userId},
@@ -282,9 +283,8 @@ class _ChatPageState extends State<ChatPage> {
                   final m = msgs[i];
                   final mine = m["sender_id"] == widget.userId;
                   return Align(
-                    alignment: mine
-                        ? Alignment.centerRight
-                        : Alignment.centerLeft,
+                    alignment:
+                        mine ? Alignment.centerRight : Alignment.centerLeft,
                     child: Container(
                       margin: const EdgeInsets.all(6),
                       padding: const EdgeInsets.all(10),
@@ -321,6 +321,7 @@ class _ChatPageState extends State<ChatPage> {
                       controller: input,
                       decoration:
                           const InputDecoration(hintText: "message..."),
+                      onSubmitted: (_) => send(),
                     ),
                   ),
                   IconButton(icon: const Icon(Icons.send), onPressed: send),
